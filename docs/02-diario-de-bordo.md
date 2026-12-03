@@ -140,3 +140,31 @@ Tempo da bateria completa: ~29 s no Windows (tipos 11 s, lint 5 s, arquitetura 3
 - `docs/incidentes.md` com 5 incidentes reais e hash de commit de harness.
 - `harness/verificar-regras-proprias.sh`: aplica o exemplo de cada regra própria, confere a linha e desfaz.
 - `docs/arquitetura/` (C4 níveis 1 a 3, implantação, ER, 7 diagramas de sequência) e `docs/manual-do-usuario.md`.
+
+---
+
+## H14: Kit de gates (2026-12-03)
+
+`bash kit-gates/verificar.sh . "bash scripts/gates.sh"`, rodado numa worktree limpa (B), com os gates do commit `65abe33`:
+
+```
+Linha de base: gates passaram (32s).
+[1/19] G01-a-retorno-texto ... barrada
+...
+[19/19] G10-c-export-sem-uso ... barrada
+Resumo: barrada: 19
+Resultado: todas as violacoes foram barradas.
+```
+
+Nenhum `NÃO BARRADA`, `sem o ID`, `sem o arquivo` ou `fora do formato`. Como o avaliador usa **outras formas** das mesmas violações, testei à parte (e todas foram barradas):
+
+| Forma | Regra |
+|---|---|
+| ciclo só de tipo (`import type` nos dois sentidos) | G9 |
+| `const { AI_MODE } = process.env`, `process['env']`, `globalThis.process.env` | G5 |
+| `const { VITE_API_URL } = import.meta.env`, `import.meta['env']` | G5 |
+| `import('../http/errors')` dinâmico em serviço | G6 |
+| `export { x } from '../repositories/...'` em `http/` | G4 |
+| `import type OpenAI from 'openai'` em serviço | G7 |
+
+**Decisões registradas nesta fase**: ADR-0015 (remover dependência editando o lockfile), ADR-0016 (`res.locals` para o usuário autenticado), ADR-0017 (LF por `.gitattributes`).

@@ -41,4 +41,4 @@ Um `code` fora da tabela é erro de programação e responde 500 `internal_error
 ## Consequências
 - Mensagens e códigos não mudam, então a caixa-preta é o árbitro.
 - Os testes unitários que comparavam `err.status` passam a comparar `err.code`.
-- O `EmailTakenError` e o `InvalidCredentialsError` de `auth-service` seguem como estão; a rota continua traduzindo para `AppError`.
+- `EmailTakenError` e `InvalidCredentialsError` agora são subclasses de `AppError` (com `code` `email_taken` e `invalid_credentials` e a mesma mensagem de antes), então a rota de autenticação deixou de traduzir erros: o `errorHandler` faz tudo.

@@ -70,7 +70,7 @@ Legenda: ⬜ pendente · 🔄 em andamento · ✅ concluída
 - Aceite: ativo após `up.sh` em clone novo; bloqueia erro de tipo e variável sem uso; a configuração mostra que roda tipo e lint.
 - Depende de: ADR-0011.
 
-### H14: Kit de gates ⬜
+### H14: Kit de gates ✅
 - Aceite: `bash kit-gates/verificar.sh . "bash scripts/gates.sh"` sem nenhuma `NÃO BARRADA`, `sem o ID`, `sem o arquivo` ou `fora do formato`; mais violações próprias em formas diferentes das do kit.
 
 ## Épico F: Documentação obrigatória

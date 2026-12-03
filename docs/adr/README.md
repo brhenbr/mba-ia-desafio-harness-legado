@@ -19,5 +19,8 @@ Status possíveis: Proposta · Aceita · Substituída por ADR-NNNN.
 | [0012](0012-regras-proprias.md) | Regras próprias G11, G12 e G13 | Aceita |
 | [0013](0013-npm-ci-e-prisma-generate-explicito.md) | `npm ci` e `prisma generate` explícitos | Aceita |
 | [0014](0014-agents-md-como-indice.md) | `AGENTS.md` como índice, `CLAUDE.md` como ponteiro | Aceita |
+| [0015](0015-remover-dependencia-editando-o-lockfile.md) | Remover dependência sem uso editando o lockfile, não com `npm uninstall` | Aceita |
+| [0016](0016-usuario-autenticado-em-res-locals.md) | Usuário autenticado em `res.locals`, não em `req.user` por `any` | Aceita |
+| [0017](0017-fim-de-linha-lf.md) | Fim de linha LF garantido por `.gitattributes` | Aceita |
 
 Template em [`_modelo.md`](_modelo.md).
