@@ -38,6 +38,7 @@ admin `admin@balcao.dev` / `Admin@123` · atendente `agente@balcao.dev` / `Agent
 - Instale com `npm ci` (nunca `npm install`, que reescreve o lockfile). Dependência nova: pergunte antes.
 - O hook de commit roda tipos, lint e arquitetura. Nunca use `--no-verify`.
 - Arquivos em LF (`git ls-files --eol` não pode mostrar `w/crlf`). Edição em lote por script deve falhar quando o trecho não casar.
+- Script de ambiente: valide também em Linux/WSL antes de entregar (o Windows esconde diferenças, ex.: nome de processo).
 - Se o push for recusado por privacidade de e-mail, use o e-mail `noreply` do GitHub em `git config user.email`.
 - Erro seu que o harness poderia ter evitado: registre em `docs/incidentes.md` e mude o harness (gate, script ou doc).
 

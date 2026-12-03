@@ -9,6 +9,7 @@ Cada entrada é um erro **real** de um agente (Claude Code, neste trabalho) e a 
 | 3 | Commit com `--no-verify` pulando o hook | permissão negada em `.claude/settings.json` | `bf1e1c2` |
 | 4 | Push recusado por privacidade de e-mail | regra no `AGENTS.md` | `ac47791` |
 | 5 | Edição em lote que não aplicou, sem avisar (CRLF) | regra no `AGENTS.md` | `9346989` |
+| 6 | Script validado só no Windows falhou no Linux (processos duplicados) | correção do `up`/`down` + validação em Linux como regra | `1e40fb3` |
 
 ---
 
@@ -59,8 +60,22 @@ Cada entrada é um erro **real** de um agente (Claude Code, neste trabalho) e a 
 
 ---
 
+## 6. Script validado só no Windows falhou no Linux
+
+**O que aconteceu.** O `up.sh` e o `down.sh` foram escritos e testados no Windows e funcionaram em todos os cenários (subir, subir de novo, duas cópias, derrubar). Ao validar num clone novo no Linux (WSL), a **re-subida sem derrubar** mudou as portas (4000 → 4001) e **deixou os processos antigos vivos**: cada cópia ficava com dois conjuntos de API, worker e front falando com o mesmo banco. A causa: para não matar um PID reaproveitado por outro programa, o script conferia se o processo se chamava `node`. No Linux o nome do processo do Node (`comm`) é `MainThread`, então a checagem recusava encerrar e **não avisava**. No Windows (`tasklist`) o nome é `node.exe` e o problema não aparecia.
+
+**Como foi percebido.** O resultado do passo "subir de novo" mostrou portas diferentes e nenhuma linha "encerrado ..."; `ps` mostrou os processos duplicados. Só apareceu porque a entrega exige validar num Linux de verdade.
+
+**Mudança no harness.**
+- `scripts/lib/ambiente.mjs`: `ehProcessoDestaCopia` usa a linha de comando completa (`ps -o args=`), que contém o caminho da própria cópia (proteção contra PID reaproveitado mais forte que o nome). Se o PID está vivo mas não é reconhecido, o `up.sh` agora **avisa**, em vez de seguir em silêncio.
+- O `AGENTS.md` ganhou a regra: scripts de ambiente precisam ser validados também em Linux/WSL antes de entregar.
+
+**Commit**: `1e40fb3`.
+
+---
+
 ### O que o registro mostra
 
-- Dois erros (1 e 5) foram **silenciosos**: nada falhou, só não fez o que parecia. A resposta é sempre uma verificação que falha alto.
+- Três erros (1, 5 e 6) foram **silenciosos**: nada falhou, só não fez o que parecia. A resposta é sempre uma verificação que falha alto.
 - Dois (2 e 4) vieram de **documentação ou ambiente que o agente não podia adivinhar**; a resposta é automatizar (script) ou registrar numa linha do índice.
 - Um (3) foi **disciplina**: a resposta mais forte disponível é remover a permissão.
