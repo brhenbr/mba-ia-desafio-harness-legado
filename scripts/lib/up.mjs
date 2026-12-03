@@ -17,6 +17,7 @@ async function pararAnterior(estado) {
   if (!estado?.pids) return
   for (const [nome, pid] of Object.entries(estado.pids)) {
     if (await encerrar(pid)) log(`  encerrado ${nome} da subida anterior (pid ${pid})`)
+    else if (vivo(pid)) log(`  AVISO: ${nome} (pid ${pid}) continua vivo e não parece ser desta cópia; não foi encerrado`)
   }
   for (const porta of [estado.portas?.api, estado.portas?.web]) if (porta) await esperarPortaLivre(porta)
 }

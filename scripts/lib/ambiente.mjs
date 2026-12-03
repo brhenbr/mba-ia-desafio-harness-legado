@@ -96,17 +96,23 @@ export function vivo(pid) {
   }
 }
 
-/** Evita matar um PID reaproveitado por outro programa depois de um reinício da máquina. */
-function ehNode(pid) {
+/**
+ * Evita matar um PID reaproveitado por outro programa depois de um reinício da máquina: só encerra se a linha de
+ * comando é um node desta cópia. No Linux o nome do processo (`comm`) do Node é "MainThread", por isso a checagem
+ * usa a linha de comando inteira (`args`), que contém o caminho da cópia.
+ */
+function ehProcessoDestaCopia(pid) {
   if (process.platform === 'win32') {
     return executar('tasklist', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH']).stdout.toLowerCase().includes('node.exe')
   }
-  return executar('ps', ['-o', 'comm=', '-p', String(pid)]).stdout.toLowerCase().includes('node')
+  const r = executar('ps', ['-o', 'args=', '-p', String(pid)])
+  if (r.erro) return true // sem `ps` no sistema: confia no PID registrado
+  return r.stdout.includes('node') && r.stdout.includes(RAIZ)
 }
 
 /** Encerra o processo e todos os filhos (o tsx e o npm criam filhos). */
 export async function encerrar(pid) {
-  if (!vivo(pid) || !ehNode(pid)) return false
+  if (!vivo(pid) || !ehProcessoDestaCopia(pid)) return false
   if (process.platform === 'win32') {
     executar('taskkill', ['/PID', String(pid), '/T', '/F'])
   } else {
