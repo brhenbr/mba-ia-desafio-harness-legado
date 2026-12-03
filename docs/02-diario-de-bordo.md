@@ -60,3 +60,42 @@ Tempo da bateria completa: ~29 s no Windows (tipos 11 s, lint 5 s, arquitetura 3
 **Observação**: `axios` está declarado no front mas nunca é usado (o front usa `fetch`). A G10 pede remover dependência sem uso; remover só do `package.json` e do lockfile não muda comportamento.
 
 **Commit**: `H01-H04: gates e regras próprias`
+
+---
+
+## H05 a H09: Refatoração guiada pelos gates (2026-12-03)
+
+**Método**: a saída dos gates (62 violações) foi o backlog técnico. Cada bloco foi seguido de `tsc`, testes unitários e, no fim, da caixa-preta.
+
+**O que mudou na API** (ADR-0004, 0005, 0006)
+- `config/env.ts` é o único leitor de `process.env`. Traz todos os padrões (`JWT_SECRET=dev-secret`, `AI_MODE=fake`, `PORT=4000`, `UPLOAD_DIR`, `WEB_ORIGIN=http://localhost:5173`, `TRIAGE_INTERVAL_MS=2000`). `UPLOAD_DIR` passa por `path.resolve`, o que corrige o download de anexos no Windows.
+- `container.ts` (novo, composition root) liga repositórios, integração de IA e serviços. `main.ts` e `jobs/triage-worker.ts` são as duas entradas.
+- `http/` virou fábricas: `createApp(deps)` e `xRoutes(servico, auth)`. Nenhum import de repositório ou Prisma.
+- `domain/errors.ts` (`AppError` com `code`) no lugar de `HttpError`. A tabela `code → status` ficou em `http/errors.ts`, coberta por `http/errors.test.ts`.
+- `AttachmentService.upload` recebe `(user, ticketId, UploadedFile | undefined)` em vez do `Request` do Express.
+- Lógica que estava em rotas e worker virou serviço testável: `StatsService`, `SuggestionService`, `TriageService`.
+- `domain/ai.ts` define a porta `AiClient`; `integrations/ai-client.ts` implementa e é o único que importa `openai`.
+- Ciclo G9 desfeito movendo `formatTicketRef` para `notification-service.ts`.
+- Repositórios usam os tipos do domínio (nada de `any`, e `@prisma/client` só em `prisma.ts` e `ticket-repository.ts`).
+
+**O que mudou no front** (ADR-0009): `web/src/config/index.ts` (`API_URL`), `web/src/api/types.ts` (tipos do contrato) e `utils/errors.ts`.
+
+**Código morto removido**: `api/src/utils/legacy-sla.ts`, `calculateSlaDeadline`, `formatCurrency`, as dependências `lodash` (api) e `axios` (web) e as classes/tipos exportados sem uso.
+
+**Pegadinhas**
+1. **CRLF**: o checkout no Windows deixou os arquivos antigos em CRLF. Minhas substituições por script falharam **em silêncio** (o texto com `\n` não casava). Normalizei a árvore para LF (`git ls-files --eol` mostra `w/crlf`; o `.gitattributes` já valia para os commits, não para o disco). Registrado como incidente.
+2. **Lockfile**: `npm uninstall` reescreveu metadados do `package-lock.json` (adiciona `"peer": true` em dezenas de pacotes). Troquei por edição mínima do lock (removendo só `lodash`; no front, `axios` e as dependências que só ele puxava) e conferi com `npm ci` + `npm ls`.
+3. **G12 pegou o meu próprio teste** (`'/tmp/nao-usado'` em `attachment-service.test.ts`): a regra vale também para testes, e o teste passou a usar `os.tmpdir()`.
+4. `req.user` só compilava porque `asyncHandler` declarava `req: any`. Agora o usuário autenticado vem de `res.locals` via `currentUser(res)`.
+
+**Mudanças de comportamento conscientes (nenhuma observável pela API)**
+- `getDetails`: se o chamado sumir entre duas consultas, responde 404 em vez de 500 (caso impossível na prática).
+- Log de subida da API: `API rodando na porta N` (antes citava `localhost`; a G12 proíbe o literal).
+- Modo `openai` de `suggest-reply` passa a usar o prompt do `ai-client` (o enunciado permite unificar).
+
+**Prova**
+- `bash scripts/gates.sh`: **verde** (G1 a G13), ~47 s no Windows com `prisma generate` incluso.
+- Testes unitários: 54 passam (eram 40; foram adicionados os dos serviços novos e do `errorHandler`).
+- Caixa-preta contra a API refatorada: **51/51** (linha de base: 49/51).
+
+**Commit**: `H05-H09: camadas, config central e front desacoplado (gates verdes)`

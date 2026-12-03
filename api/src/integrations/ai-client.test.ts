@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classifyFake, classifyTicket, suggestReplyFake } from './ai-client'
+import { classifyFake, createAiClient, suggestReplyFake } from './ai-client'
 
 describe('classifyFake', () => {
   it('classifica cobrança como billing', () => {
@@ -56,10 +56,17 @@ describe('classifyFake', () => {
   })
 })
 
-describe('classifyTicket', () => {
-  it('usa o fake por padrão', async () => {
-    const result = await classifyTicket({ title: 'Reembolso', description: 'Quero o reembolso da compra' })
+describe('createAiClient (modo fake)', () => {
+  const client = createAiClient({ mode: 'fake' })
+
+  it('classifica pelo fake', async () => {
+    const result = await client.classify({ title: 'Reembolso', description: 'Quero o reembolso da compra' })
     expect(result.category).toBe('billing')
+  })
+
+  it('sugere resposta pelo fake', async () => {
+    const text = await client.suggestReply({ customerName: 'Maria', title: 'Erro', description: 'qualquer descrição' })
+    expect(text).toContain('Olá, Maria!')
   })
 })
 

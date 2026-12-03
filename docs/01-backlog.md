@@ -31,22 +31,22 @@ Legenda: ⬜ pendente · 🔄 em andamento · ✅ concluída
 
 ## Épico C: Refatoração guiada pelos gates (comportamento congelado)
 
-### H05: Configuração centralizada (G5 e fundação do isolamento) ⬜
+### H05: Configuração centralizada (G5 e fundação do isolamento) ✅
 - Aceite: `api/src/config/` é o único lugar com `process.env`; `web/src/config/` o único com `import.meta.env`; CORS, porta, segredo JWT, modo de IA, pasta de anexos e intervalo do worker vêm da configuração.
 - Depende de: ADR-0004.
 
-### H06: Camadas da API (G4, G6, G7) ⬜
+### H06: Camadas da API (G4, G6, G7) ✅
 - Aceite: `http/` não importa repositórios nem Prisma; `services/` não importa Express, Multer nem `http/`; `openai` só em `integrations/`; composition root fora de `http/`; erros de domínio sem status HTTP; a API responde igual (caixa-preta 51/51 contra cópia com anexos absolutos).
 - Depende de: ADR-0005, ADR-0006.
 
-### H07: Front sem acoplamento com a API (G8, G5 no front) ⬜
+### H07: Front sem acoplamento com a API (G8, G5 no front) ✅
 - Aceite: nenhum import de `api/` em `web/`; tipos de domínio locais ao front; endereço da API em um lugar só.
 - Depende de: ADR-0009.
 
-### H08: Tipos e lint limpos (G1, G2) ⬜
+### H08: Tipos e lint limpos (G1, G2) ✅
 - Aceite: zero `any` explícito, zero variável/import sem uso, zero erro de tipo, sem warning.
 
-### H09: Ciclos e código morto (G9, G10) ⬜
+### H09: Ciclos e código morto (G9, G10) ✅
 - Aceite: sem ciclo em `api/src` e `web/src`; sem arquivo, export ou dependência sem uso; **sem** supressão e **sem** exclusão de arquivos nas ferramentas.
 
 **Ao final do Épico C**: `bash scripts/gates.sh` verde.

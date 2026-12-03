@@ -1,14 +1,15 @@
 import OpenAI from 'openai'
+import { AiClient, Classification } from '../domain/ai'
 import { TICKET_CATEGORIES, TICKET_PRIORITIES, TicketCategory, TicketPriority } from '../domain/ticket'
-
-export type Classification = {
-  category: TicketCategory
-  priority: TicketPriority
-}
 
 type TicketInput = {
   title: string
   description: string
+}
+
+export type AiConfig = {
+  mode: 'fake' | 'openai'
+  openaiApiKey?: string
 }
 
 const MODEL = 'gpt-4o-mini'
@@ -47,12 +48,8 @@ export function suggestReplyFake(input: { customerName: string; title: string })
   return `Olá, ${input.customerName}! Recebemos o seu chamado "${input.title}" e a nossa equipe já está analisando.`
 }
 
-function openaiClient() {
-  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-}
-
-async function classifyWithOpenAI(ticket: TicketInput): Promise<Classification> {
-  const completion = await openaiClient().chat.completions.create({
+async function classifyWithOpenAI(client: OpenAI, ticket: TicketInput): Promise<Classification> {
+  const completion = await client.chat.completions.create({
     model: MODEL,
     response_format: { type: 'json_object' },
     messages: [
@@ -72,23 +69,22 @@ async function classifyWithOpenAI(ticket: TicketInput): Promise<Classification> 
   return { category: data.category, priority: data.priority }
 }
 
-export async function classifyTicket(ticket: TicketInput): Promise<Classification> {
-  if (process.env.AI_MODE === 'openai') {
-    return classifyWithOpenAI(ticket)
-  }
-  return classifyFake(ticket)
+async function suggestReplyWithOpenAI(client: OpenAI, input: { customerName: string; title: string; description: string }) {
+  const completion = await client.chat.completions.create({
+    model: MODEL,
+    messages: [
+      { role: 'system', content: 'Você é um atendente de suporte educado. Escreva uma resposta curta em português.' },
+      { role: 'user', content: `Cliente: ${input.customerName}\nTítulo: ${input.title}\n\n${input.description}` },
+    ],
+  })
+  return completion.choices[0].message.content || ''
 }
 
-export async function suggestReply(input: { customerName: string; title: string; description: string }) {
-  if (process.env.AI_MODE === 'openai') {
-    const completion = await openaiClient().chat.completions.create({
-      model: MODEL,
-      messages: [
-        { role: 'system', content: 'Você é um atendente de suporte educado. Escreva uma resposta curta em português.' },
-        { role: 'user', content: `Cliente: ${input.customerName}\nTítulo: ${input.title}\n\n${input.description}` },
-      ],
-    })
-    return completion.choices[0].message.content || ''
+/** Cria o cliente de IA. A configuração chega pronta: esta camada não lê o ambiente (G5). */
+export function createAiClient(config: AiConfig): AiClient {
+  const openai = () => new OpenAI({ apiKey: config.openaiApiKey })
+  return {
+    classify: async (ticket) => (config.mode === 'openai' ? classifyWithOpenAI(openai(), ticket) : classifyFake(ticket)),
+    suggestReply: async (input) => (config.mode === 'openai' ? suggestReplyWithOpenAI(openai(), input) : suggestReplyFake(input)),
   }
-  return suggestReplyFake(input)
 }
