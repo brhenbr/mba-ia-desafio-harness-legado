@@ -25,3 +25,38 @@ Ambiente de desenvolvimento: Windows 10 + Git Bash, Node 24, npm 11, Docker Desk
 - `tsc` passa hoje, então a G1 só vai acender se a refatoração quebrar algo.
 
 **Commit**: `H00: escopo, estratégia, backlog e ADRs`
+
+---
+
+## H01 a H04: Gates, as regras primeiro (2026-12-03)
+
+**O que foi feito**
+- Pacote de ferramentas na raiz (`package.json`, não é workspace): ESLint 10, typescript-eslint, dependency-cruiser 18, knip 6 (ADR-0008).
+- `eslint.config.mjs` + plugin local `harness/eslint/plugin.mjs` (regras G5 e G12).
+- `.dependency-cruiser.cjs` com G4, G6, G7, G8, G9 e G13.
+- `api/knip.json` e `web/knip.json` (G10).
+- Orquestrador `scripts/lib/gates.mjs` (wrapper `scripts/gates.sh`): roda tudo, imprime `DETALHES` e, no fim, a lista `ID arquivo`.
+- Exemplos de violação das regras próprias em `harness/violacoes/` e `harness/aplicar-violacao.sh`.
+
+**Armadilha encontrada (incidente)**: a primeira versão da configuração do dependency-cruiser tinha `exclude: { path: node_modules }`. Isso removia do grafo os próprios alvos das regras que apontam para pacotes npm. Resultado: **G6 (`import type ... from 'express'`), G7 (`openai`) e G13 (`@prisma/client`) passavam em silêncio**, sem nenhum aviso. Só apareceu porque comparei a saída com o que eu sabia que existia no código (`attachment-service.ts` importa `express`). Corrigido (só `doNotFollow`). Guarda: o kit de gates (H14) planta cada violação e acusa regra "NÃO BARRADA".
+
+**Primeira saída dos gates no código legado**: 62 violações em 10 regras (G1 e G3 limpos; G11 limpo).
+
+| Regra | Linhas |
+|---|---|
+| G2 | 16 arquivos (33 `any`, 2 variáveis/parâmetros sem uso) |
+| G4 | 5 rotas |
+| G5 | 6 arquivos na API + 3 no front |
+| G6 | 4 (serviços e seus testes) |
+| G7 | 1 |
+| G8 | 2 |
+| G9 | 2 (ciclo `ticket-service` ↔ `notification-service`) |
+| G10 | 16 (`lodash`, `axios`, `legacy-sla.ts`, exports mortos...) |
+| G12 | 6 |
+| G13 | 1 (o worker) |
+
+Tempo da bateria completa: ~29 s no Windows (tipos 11 s, lint 5 s, arquitetura 3 s, testes 4 s, knip 6 s).
+
+**Observação**: `axios` está declarado no front mas nunca é usado (o front usa `fetch`). A G10 pede remover dependência sem uso; remover só do `package.json` e do lockfile não muda comportamento.
+
+**Commit**: `H01-H04: gates e regras próprias`

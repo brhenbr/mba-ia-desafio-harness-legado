@@ -12,18 +12,18 @@ Legenda: ⬜ pendente · 🔄 em andamento · ✅ concluída
 
 ## Épico B: Gates (as regras primeiro)
 
-### H01: Pacote de ferramentas e orquestrador de gates ⬜
+### H01: Pacote de ferramentas e orquestrador de gates ✅
 **Como** agente, **quero** um único comando que rode todas as verificações sem parar na primeira falha, **para** saber o que corrigir.
 - Aceite: `bash scripts/gates.sh` roda G1, G2, G3 e imprime uma linha `ID arquivo` por violação; sai ≠ 0 se houver alguma; todas as verificações rodam mesmo com falhas anteriores.
 - Depende de: ADR-0007, ADR-0008.
 
-### H02: Regras de arquitetura G4–G9 ⬜
+### H02: Regras de arquitetura G4–G9 ✅
 - Aceite: dependency-cruiser cobre G4, G6, G7, G8, G9 (inclusive import só de tipo); ESLint cobre G5 (`process.env`, `import.meta.env`, em todas as formas de escrita).
 
-### H03: G10, código morto ⬜
+### H03: G10, código morto ✅
 - Aceite: knip em `api/` e `web/` acusa arquivo sem uso, export sem uso (inclusive tipo) e dependência sem uso, com o nome da dependência na linha.
 
-### H04: Regras próprias G11–G13 e exemplos de violação ⬜
+### H04: Regras próprias G11–G13 e exemplos de violação ✅
 - Aceite: cada regra tem motivação documentada e exemplo versionado que, aplicado, faz os gates falharem; script para aplicar/desfazer o exemplo.
 - Depende de: ADR-0012.
 

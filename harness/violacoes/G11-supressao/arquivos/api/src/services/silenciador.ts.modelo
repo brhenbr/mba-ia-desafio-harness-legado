@@ -1,0 +1,2 @@
+// @ts-ignore: esconder o erro em vez de corrigir
+export const total: number = 'muitos'
