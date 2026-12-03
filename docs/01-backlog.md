@@ -53,20 +53,20 @@ Legenda: ⬜ pendente · 🔄 em andamento · ✅ concluída
 
 ## Épico D: Ambiente que sobe sozinho
 
-### H10: Seed idempotente ⬜
+### H10: Seed idempotente ✅
 - Aceite: rodar a seed N vezes não falha nem duplica; as 3 contas continuam entrando.
 - Depende de: ADR-0010.
 
-### H11: Subida e derrubada com isolamento por cópia ⬜
+### H11: Subida e derrubada com isolamento por cópia ✅
 - Aceite: `bash scripts/up.sh` num clone limpo deixa API, worker, front, banco migrado e seed no ar e informa endereços, banco e pasta de anexos; 2ª execução sem derrubar funciona; `bash scripts/down.sh` encerra só o que aquela cópia iniciou; IA continua `fake`.
 - Depende de: ADR-0001, ADR-0002, ADR-0003, ADR-0013.
 
-### H12: Duas cópias em paralelo ⬜
+### H12: Duas cópias em paralelo ✅
 - Aceite: duas worktrees sobem juntas com portas, banco, anexos e worker diferentes; chamado de uma não aparece na outra; cada uma tria os seus; derrubar uma não afeta a outra; caixa-preta passa nas duas.
 
 ## Épico E: Barreira no commit e prova dos gates
 
-### H13: Hook de pre-commit ⬜
+### H13: Hook de pre-commit ✅
 - Aceite: ativo após `up.sh` em clone novo; bloqueia erro de tipo e variável sem uso; a configuração mostra que roda tipo e lint.
 - Depende de: ADR-0011.
 
@@ -75,14 +75,14 @@ Legenda: ⬜ pendente · 🔄 em andamento · ✅ concluída
 
 ## Épico F: Documentação obrigatória
 
-### H15: `AGENTS.md` e `CLAUDE.md` ⬜
+### H15: `AGENTS.md` e `CLAUDE.md` ✅
 - Aceite: `AGENTS.md` ≤ 60 linhas com subir/derrubar/gates, contas, camadas e onde está o detalhe; todo comando e caminho citado existe; `CLAUDE.md` só aponta para ele.
 - Depende de: ADR-0014.
 
-### H16: README para humanos ⬜
+### H16: README para humanos ✅
 - Aceite: seções Como rodar, Contas da seed, Gates (regras, ferramenta, exemplo de violação das regras próprias), Decisões, link do registro de incidentes.
 
-### H17: Registro de incidentes ⬜
+### H17: Registro de incidentes ✅
 - Aceite: ≥ 3 entradas reais, cada uma com o que houve, a mudança de harness e o hash de um commit existente que mexe no harness.
 
 ## Épico G: Verificação fim a fim
@@ -92,10 +92,10 @@ Legenda: ⬜ pendente · 🔄 em andamento · ✅ concluída
 
 ## Épico H: Material de estudo (adicional)
 
-### H19: Diagramas C4 e de sequência ⬜
+### H19: Diagramas C4 e de sequência ✅
 - Aceite: C4 níveis 1 a 3 (contexto, contêineres, componentes) e sequências (login, abertura + triagem, anexo, subida do ambiente, gates/hook), em Mermaid.
 
-### H20: Manual do usuário ⬜
+### H20: Manual do usuário ✅
 - Aceite: passo a passo por papel (cliente, atendente, admin) e guia de operação do ambiente.
 
 ### H21: Revisão final dos ADRs e do diário ⬜
