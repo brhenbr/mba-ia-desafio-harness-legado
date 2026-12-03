@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Pre-commit do Balcão (docs/adr/0011). Ativado por `bash scripts/up.sh` (git config core.hooksPath .githooks).
+# Roda os gates de TIPOS (G1), LINT (G2, G5, G12), SUPRESSÕES (G11) e ARQUITETURA (G4, G6, G7, G8, G9, G13).
+# Testes (G3) e código morto (G10) ficam no comando completo: bash scripts/gates.sh
+echo "pre-commit: tipos, lint e arquitetura (bash scripts/gates.sh --rapido)"
+exec bash scripts/gates.sh --rapido

@@ -1,6 +1,6 @@
 // Utilitários compartilhados pelos scripts de subida, derrubada e gates (ver docs/adr/0001).
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -42,7 +42,9 @@ export function npm(args, opcoes) {
 export function garantirDependencias(log = console.log) {
   for (const pasta of ['.', 'api', 'web']) {
     const dir = path.join(RAIZ, pasta)
-    if (existsSync(path.join(dir, 'node_modules', '.package-lock.json'))) continue
+    const instalado = path.join(dir, 'node_modules', '.package-lock.json')
+    // reinstala se nunca instalou ou se o lockfile é mais novo que a última instalação (ex.: depois de um git pull)
+    if (existsSync(instalado) && statSync(instalado).mtimeMs >= statSync(path.join(dir, 'package-lock.json')).mtimeMs) continue
     log(`instalando dependências em ${pasta === '.' ? 'raiz' : pasta} (npm ci)...`)
     const r = npm(['ci', '--no-audit', '--no-fund'], { cwd: dir })
     if (r.status !== 0) throw new Error(`npm ci falhou em ${pasta}:\n${r.stderr || r.stdout}`)
