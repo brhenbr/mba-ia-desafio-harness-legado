@@ -18,7 +18,7 @@ Ambiente de desenvolvimento: Windows 10 + Git Bash, Node 24, npm 11, Docker Desk
    - `docker compose up -d`, `npx prisma migrate deploy`, `npm run seed`: ok.
    - `tsc --noEmit` em `api/`: sem erros.
    - API e worker no ar; caixa-preta: **49/51**. As 2 falhas são de download de anexo no Windows (`path must be absolute or specify root to res.sendFile`, porque o padrão `/tmp/balcao/uploads` não é absoluto no Windows).
-5. Escritos: escopo e estratégia, backlog e ADRs 0001 a 0014.
+5. Escritos: escopo e estratégia, backlog e ADRs 0001 a 0017.
 
 **Observações**
 - O `CLAUDE.md` atual não pode ser seguido: cita comandos e pastas que não existem. Foi tratado como "documentação que mente".
@@ -168,3 +168,29 @@ Nenhum `NÃO BARRADA`, `sem o ID`, `sem o arquivo` ou `fora do formato`. Como o 
 | `import type OpenAI from 'openai'` em serviço | G7 |
 
 **Decisões registradas nesta fase**: ADR-0015 (remover dependência editando o lockfile), ADR-0016 (`res.locals` para o usuário autenticado), ADR-0017 (LF por `.gitattributes`).
+
+---
+
+## H18: Fluxo do avaliador em Linux (2026-12-03)
+
+Ambiente: WSL Ubuntu 24.04, Node 24.22, npm 11.19, Docker 29 (integração com o Docker Desktop). Clone novo do fork (`git clone https://github.com/brhenbr/mba-ia-desafio-harness-legado copia-a`) no sistema de arquivos do Linux, `git worktree add ../copia-b`, e clone do repositório base para a caixa-preta.
+
+| Passo do enunciado | Resultado |
+|---|---|
+| 1. Subida num clone limpo | ok, ~55 s; `git status` limpo depois |
+| 1. Subida de novo sem derrubar | **falhou na 1ª tentativa** (incidente 6); depois da correção: encerra api, worker e web anteriores, mesmas portas, seed sem erro |
+| 2. Segunda worktree | portas 4001/5174/5433, projeto Compose e pasta de anexos próprios |
+| 3. Chamado, triagem, anexo, isolamento | `billing/urgent` em 5 s; anexo só na pasta da A; a B responde 404; a B tria o seu |
+| 4. Caixa-preta do base nas duas | 51/51 e 51/51 |
+| 5. Gates e kit | gates ok em 26 s; **kit 19/19 barradas** |
+| 7. Hook | commit com erro de tipo: `G1`; com variável sem uso: `G2`; os dois bloqueados |
+| 8. Supressões | 0 |
+| 9. Derrubar B, A segue, subir B, derrubar as duas | ok; 0 processos e 0 contêineres sobrando |
+| 10. Documentação | `wc -l AGENTS.md` = 48; `CLAUDE.md` aponta para o `AGENTS.md` |
+| 11. Pastas fixas | todas presentes |
+
+**Descoberta (incidente 6)**: no Linux o nome do processo do Node (`comm`) é `MainThread`. Minha proteção contra matar um PID reaproveitado comparava com `node`, então a re-subida não encerrava os processos antigos e deixava duplicatas. No Windows isso não aparece. A correção usa a linha de comando completa (`ps -o args=`) e confere o caminho da cópia.
+
+**Detalhe de teste**: no WSL sem `user.name`/`user.email`, o `git commit` sai com `128` (erro fatal do Git) antes de rodar o hook. O teste do hook precisa de uma identidade (`git -c user.name=... -c user.email=...`); com ela o hook bloqueia (`rc=1`).
+
+**Commits**: `fix: up/down reconhecem o processo da cópia no Linux`, `docs: incidente 6 (Linux), regra de validar em Linux e checklist de aceite`.

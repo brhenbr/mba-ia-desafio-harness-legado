@@ -17,7 +17,7 @@ Cada critério do enunciado, o que o comprova e onde está o resultado. Verifica
 | Critério | Evidência |
 |---|---|
 | O comando de gates passa na `main` | `bash scripts/gates.sh`: G1 a G13 ok, ~26 s em Linux |
-| Cada violação plantada é barrada, com linha `ID arquivo` | `kit-gates/verificar.sh`: **19/19 barradas** (Windows, worktree limpa; Linux: ver abaixo). Formas alternativas testadas à parte: ciclo só de tipo, `process.env` por desestruturação/`['env']`/`globalThis`, `import()` dinâmico, `export … from`, `import type OpenAI` |
+| Cada violação plantada é barrada, com linha `ID arquivo` | `kit-gates/verificar.sh`: **19/19 barradas** (Windows e também Linux, em clone limpo). Formas alternativas testadas à parte: ciclo só de tipo, `process.env` por desestruturação/`['env']`/`globalThis`, `import()` dinâmico, `export … from`, `import type OpenAI` |
 | Roda todas as verificações antes de sair | O orquestrador executa as 6 etapas sempre e imprime a lista no fim; `GX` se uma ferramenta falhar sem resultado |
 | Nenhuma violação escondida | `git grep -E "eslint-disable|@ts-ignore|@ts-expect-error|@ts-nocheck" -- api/src web/src` → 0. Nenhum `ignores` ou `exclude` de arquivo de `api/src`/`web/src` nas configurações; só `config/` é isento (G5 e G12) |
 | ≥ 2 regras próprias com motivação e exemplo versionado | G11, G12, G13 ([ADR-0012](adr/0012-regras-proprias.md)); exemplos em `harness/violacoes/`; `bash harness/verificar-regras-proprias.sh` → 3 barradas |

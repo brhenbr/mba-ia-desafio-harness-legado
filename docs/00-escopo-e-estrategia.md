@@ -134,3 +134,17 @@ Por que gates antes do ambiente: a configuração centralizada (G5) é pré-requ
 | [`incidentes.md`](incidentes.md) | erros de agente e a mudança de harness que os impede |
 | `arquitetura/` | diagramas C4 e de sequência (etapa H) |
 | `manual-do-usuario.md` | uso do Balcão por cliente, atendente e admin (etapa H) |
+
+## 7. Resultado
+
+Entregue em 2026-12-03, na branch `main` do fork. Evidências critério a critério em [`03-checklist-de-aceite.md`](03-checklist-de-aceite.md); o caminho percorrido, no [diário de bordo](02-diario-de-bordo.md).
+
+| Meta | Resultado |
+|---|---|
+| Subir tudo com um comando, repetível | `bash scripts/up.sh`: ~55 s num clone novo, ~12 s na re-subida |
+| Duas cópias sem conflito | portas, Postgres, anexos e worker próprios; derrubar uma não afeta a outra |
+| Gates | 13 regras (G1 a G10 + G11 a G13), ~26 s; kit `19/19` em Windows e em Linux |
+| Comportamento da API | caixa-preta do repositório base `51/51` nas duas cópias (linha de base: 49/51) |
+| Hook | bloqueia erro de tipo e variável sem uso |
+| Documentação | `AGENTS.md` com 48 linhas, README, 6 incidentes, 17 ADRs, C4 e sequências, manual do usuário |
+| Maior surpresa | o `ps` do Linux chama o Node de `MainThread`: o script que passava no Windows duplicava processos no Linux (incidente 6) |

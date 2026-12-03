@@ -87,7 +87,7 @@ Legenda: ⬜ pendente · 🔄 em andamento · ✅ concluída
 
 ## Épico G: Verificação fim a fim
 
-### H18: Fluxo do avaliador em clone limpo (Linux) ⬜
+### H18: Fluxo do avaliador em clone limpo (Linux) ✅
 - Aceite: os 11 passos do enunciado passam em clone novo no WSL, com duas cópias; supressões = 0; `wc -l AGENTS.md` ≤ 60; pastas fixas presentes.
 
 ## Épico H: Material de estudo (adicional)
@@ -98,7 +98,7 @@ Legenda: ⬜ pendente · 🔄 em andamento · ✅ concluída
 ### H20: Manual do usuário ✅
 - Aceite: passo a passo por papel (cliente, atendente, admin) e guia de operação do ambiente.
 
-### H21: Revisão final dos ADRs e do diário ⬜
+### H21: Revisão final dos ADRs e do diário ✅
 - Aceite: todos os ADRs refletem o que foi de fato implementado (status e consequências reais).
 
 ## Definição de pronto (vale para toda história)
